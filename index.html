@@ -1108,6 +1108,40 @@
         background: var(--bar);
         text-align: center;
       }
+      #pages {
+        position: sticky;
+        bottom: env(safe-area-inset-bottom, 0px);
+        z-index: 3;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        padding: 8px;
+        background: var(--bar);
+        box-shadow: 0 -1px 0 #8883;
+      }
+      #pages span {
+        width: 14px;
+      }
+      #pages [aria-pressed="true"] {
+        background: #0f4c3f;
+        color: #fff;
+      }
+      #pages button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      #sheet[data-mode="slides"] {
+        width: min(960px, 100% - 12px);
+        min-height: 0;
+        aspect-ratio: 16/9;
+      }
+      @media print {
+        #pages {
+          display: none;
+        }
+      }
       @page {
         size: A4;
         margin: 7mm;
@@ -1815,7 +1849,7 @@
       } catch (x) {}
       function applyLook() {
         sheet.style.fontFamily = `'${$("font").value}',serif`;
-        sheet.style.fontSize = $("fs").value + "px";
+        sheet.style.fontSize = +$("fs").value + (sheet.dataset.mode === "slides" ? 7 : 0) + "px";
         sheet.style.rowGap = $("gap").value + "px";
         sheet.style.paddingInline = $("mg").value + "px";
         sheet.dataset.badge = $("badge").value;
@@ -2703,7 +2737,9 @@ ${parts.join("\n\n")}`;
       document.documentElement.style.setProperty("--logo", `url(${LOGO})`);
       const dl =
         window.claude && window.claude.use ? window.claude.use("downloads") : Promise.resolve(null);
-      async function makePDF() {
+      async function makePDF(into) {
+        const slides = sheet.dataset.mode === "slides",
+          W = slides ? 960 : 794;
         await document.fonts.ready;
         let cuts = [],
           height = 0;
@@ -2715,9 +2751,9 @@ ${parts.join("\n\n")}`;
           onclone: (d) => {
             const s = d.getElementById("sheet");
             Object.assign(s.style, {
-              width: "794px",
+              width: W + "px",
               margin: "0",
-              minHeight: "0",
+              minHeight: slides ? "540px" : "0",
               padding: "26px " + $("mg").value + "px",
             });
             d.head.insertAdjacentHTML(
@@ -2742,14 +2778,35 @@ ${parts.join("\n\n")}`;
             );
           },
         });
-        const pdf = new jspdf.jsPDF({ unit: "mm", format: "a4" }),
+        if (slides) {
+          const out =
+            into || new jspdf.jsPDF({ unit: "mm", format: [338.67, 190.5], orientation: "l" });
+          if (into) out.addPage();
+          const pos = $("bpos").value,
+            bh = pos ? 14 : 0,
+            f = Math.min(338.67 / canvas.width, (190.5 - bh) / canvas.height),
+            w = canvas.width * f,
+            h = canvas.height * f;
+          out.addImage(
+            canvas.toDataURL("image/jpeg", 0.95),
+            "JPEG",
+            (338.67 - w) / 2,
+            pos === "top" ? bh : 0,
+            w,
+            h,
+          );
+          if (pos)
+            out.addImage(barURL, "PNG", (338.67 - 168) / 2, pos === "top" ? 0 : 176.5, 168, 14);
+          return out;
+        }
+        const pdf = into || new jspdf.jsPDF({ unit: "mm", format: "a4" }),
           k = canvas.width / 794,
           page = (794 * 283) / 210;
         let y = 0;
         while (y < height - 2) {
           const pos = $("bpos").value,
             bh = 17.5,
-            top = pos === "top" && !y ? bh : 0,
+            top = pos === "top" && !y && !into ? bh : 0,
             avail = page - ((top || (pos === "bottom" ? bh : 0)) * 794) / 210;
           let end = Math.min(y + avail, height);
           if (end < height) {
@@ -2760,7 +2817,7 @@ ${parts.join("\n\n")}`;
           part.width = canvas.width;
           part.height = Math.ceil((end - y) * k);
           part.getContext("2d").drawImage(canvas, 0, -y * k);
-          if (y) pdf.addPage();
+          if (y || into) pdf.addPage();
           pdf.addImage(
             part.toDataURL("image/jpeg", 0.95),
             "JPEG",
@@ -2778,7 +2835,7 @@ ${parts.join("\n\n")}`;
       async function exportPDF() {
         show("Making your PDF…", []);
         try {
-          const pdf = await makePDF(),
+          const pdf = await exportAll(),
             d = await dl;
           if (d) await d.save({ filename: "worksheet.pdf", data: pdf.output("blob") });
           else pdf.save("worksheet.pdf");
@@ -2791,7 +2848,7 @@ ${parts.join("\n\n")}`;
         }
       }
       async function copy() {
-        const t = prompt_();
+        const t = allPrompts();
         let ok = true;
         try {
           await navigator.clipboard.writeText(t);
@@ -2813,6 +2870,145 @@ ${parts.join("\n\n")}`;
           ["Copy AI prompt", copy],
           ["Back", () => dlg.close()],
         ]);
+
+      const DECK = "worksheet-decks";
+      let decks = null;
+      try {
+        decks = JSON.parse(localStorage.getItem(DECK));
+      } catch (x) {}
+      decks = decks || {
+        mode: "doc",
+        doc: { pages: [""], i: 0 },
+        slides: { pages: [header()], i: 0 },
+      };
+      let busy = false;
+      const cur = () => decks[decks.mode];
+      function keep() {
+        cur().pages[cur().i] = sheet.innerHTML;
+        try {
+          localStorage.setItem(DECK, JSON.stringify(decks));
+        } catch (x) {}
+      }
+      const bar = document.createElement("div");
+      bar.id = "pages";
+      bar.innerHTML = `<button data-m="doc">Document</button><button data-m="slides">Slides</button><span></span><button data-pg="prev" aria-label="Previous">◀</button><b></b><button data-pg="next" aria-label="Next">▶</button><button data-pg="add">+ New</button><button data-pg="copy">Duplicate</button><button data-pg="del">Delete</button>`;
+      document.body.append(bar);
+      function paint() {
+        const d = cur(),
+          word = decks.mode === "slides" ? "Slide" : "Page";
+        bar.querySelector("b").textContent = `${word} ${d.i + 1} / ${d.pages.length}`;
+        bar
+          .querySelectorAll("[data-m]")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === decks.mode));
+        bar.querySelector("[data-pg=prev]").disabled = !d.i;
+        bar.querySelector("[data-pg=next]").disabled = d.i === d.pages.length - 1;
+        bar.querySelector("[data-pg=del]").disabled = d.pages.length === 1;
+      }
+      function load() {
+        sheet.dataset.mode = decks.mode;
+        sheet.innerHTML = cur().pages[cur().i];
+        applyLook();
+        save();
+        keep();
+        paint();
+        scrollTo(0, 0);
+      }
+      bar.onclick = (v) => {
+        const m = v.target.dataset.m,
+          a = v.target.dataset.pg;
+        if (busy || (!m && !a)) return;
+        keep();
+        const d = cur();
+        if (m) {
+          decks.mode = m;
+          load();
+          return;
+        }
+        if (a === "prev") d.i--;
+        if (a === "next") d.i++;
+        if (a === "add") d.pages.splice(++d.i, 0, header());
+        if (a === "copy") {
+          d.pages.splice(d.i + 1, 0, d.pages[d.i]);
+          d.i++;
+        }
+        if (a === "del") {
+          show("Delete this " + (decks.mode === "slides" ? "slide" : "page") + "?", [
+            [
+              "Delete",
+              () => {
+                d.pages.splice(d.i, 1);
+                d.i = Math.min(d.i, d.pages.length - 1);
+                dlg.close();
+                load();
+              },
+            ],
+            ["Cancel", () => dlg.close()],
+          ]);
+          return;
+        }
+        load();
+      };
+      async function exportAll() {
+        keep();
+        const d = cur(),
+          back = d.i;
+        let pdf = null;
+        busy = true;
+        try {
+          for (let i = 0; i < d.pages.length; i++) {
+            d.i = i;
+            sheet.innerHTML = d.pages[i];
+            await new Promise((r) => setTimeout(r, 80));
+            pdf = await makePDF(pdf);
+          }
+        } finally {
+          d.i = back;
+          sheet.innerHTML = d.pages[back];
+          busy = false;
+          paint();
+        }
+        return pdf;
+      }
+      function allPrompts() {
+        keep();
+        const d = cur(),
+          slides = decks.mode === "slides";
+        if (d.pages.length === 1 && !slides) return prompt_();
+        const out = d.pages.map((h, i) => {
+          sheet.innerHTML = h;
+          return (
+            `=== ${slides ? "SLIDE" : "PAGE"} ${i + 1} ===\n` +
+            prompt_().split("Fully vowel the Arabic.\n")[1]
+          );
+        });
+        sheet.innerHTML = d.pages[0];
+        const intro = prompt_().split("Fully vowel the Arabic.")[0] + "Fully vowel the Arabic.";
+        sheet.innerHTML = d.pages[d.i];
+        return (
+          (slides
+            ? intro.replace(
+                /^.*\n/,
+                "Create a 16:9 Arabic slide deck, right-to-left, one slide per SLIDE block below, large readable text.\n",
+              )
+            : intro.replace("worksheet page", "worksheet with " + d.pages.length + " pages")) +
+          "\n\n" +
+          out.join("\n\n")
+        );
+      }
+      let wait;
+      new MutationObserver(() => {
+        clearTimeout(wait);
+        wait = setTimeout(() => {
+          if (!busy) keep();
+        }, 300);
+      }).observe(sheet, { subtree: true, childList: true, characterData: true, attributes: true });
+      addEventListener("pagehide", () => {
+        if (!busy) keep();
+      });
+      sheet.dataset.mode = decks.mode;
+      applyLook();
+      keep();
+      paint();
     </script>
   </body>
 </html>
