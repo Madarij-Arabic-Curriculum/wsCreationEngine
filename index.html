@@ -416,7 +416,7 @@
         font-size: 13px;
         margin: 12px 0 6px;
       }
-      #panel div {
+      #panel > div {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 5px;
@@ -591,12 +591,12 @@
         grid-template-columns: 1fr 1fr;
         gap: 6px;
       }
-      #panel div button {
+      #panel > div > button {
         padding: 8px;
         background: color-mix(in srgb, #0f4c3f 7%, transparent);
         border-color: transparent;
       }
-      #panel div button:hover {
+      #panel > div > button:hover {
         border-color: #c8a24c;
       }
       #sheet {
@@ -700,17 +700,17 @@
         margin: 16px 0 8px;
         color: #b08a35;
       }
-      #panel div {
+      #panel > div {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 6px;
       }
-      #panel div[hidden],
+      #panel > div[hidden],
       #panel h3[hidden],
       #panel button[hidden] {
         display: none;
       }
-      #panel div button {
+      #panel > div > button {
         min-height: 46px;
         text-align: center;
         line-height: 1.25;
@@ -719,7 +719,7 @@
         background: transparent;
         padding: 6px 4px;
       }
-      #panel div button:hover {
+      #panel > div > button:hover {
         background: #0f4c3f14;
         border-color: #0f4c3f;
       }
@@ -834,6 +834,197 @@
       .pv.corner header {
         background: var(--t);
         color: var(--c);
+      }
+      .aibox {
+        grid-column: 1/-1;
+        width: 100%;
+        align-self: stretch;
+        direction: ltr;
+        text-align: start;
+        font:
+          12px/1.5 Inter,
+          sans-serif !important;
+        background: #fff8e1;
+        border: 1.5px dashed #c8a24c;
+        border-radius: 8px;
+        padding: 6px 9px;
+        margin: 4px 0;
+      }
+      .aibox:empty::before {
+        content: attr(data-ph);
+        opacity: 0.55;
+      }
+      section:not(.ai) > .aibox {
+        display: none;
+      }
+      @media screen {
+        #sheet section.ai > :not(.h, .aibox, .tools) {
+          opacity: 0.4;
+        }
+      }
+      section[data-type="text"] > .h,
+      section[data-type="text"] > .en {
+        display: none;
+      }
+      .para {
+        text-align: justify;
+      }
+      #sheet[data-nohead="1"] > header {
+        display: none;
+      }
+      header {
+        position: relative;
+      }
+      header .hx {
+        position: absolute;
+        top: -10px;
+        left: -6px;
+        font:
+          12px Inter,
+          sans-serif;
+        background: #fff;
+        color: #b3261e;
+        padding: 1px 7px;
+        opacity: 0;
+      }
+      header:hover .hx,
+      header:focus-within .hx {
+        opacity: 1;
+      }
+      @media (hover: none) {
+        header .hx {
+          opacity: 1;
+        }
+      }
+      .view {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bar);
+        padding: 10px 0 2px;
+      }
+      #panel .view button[aria-pressed="true"] {
+        background: #0f4c3f;
+        color: #fff;
+      }
+      #panel.prev h3 {
+        cursor: pointer;
+        border: 1px solid #8883;
+        border-radius: 10px;
+        padding: 10px;
+        margin: 8px 0 0;
+      }
+      #panel.prev h3::after {
+        content: "▾";
+        float: right;
+      }
+      #panel.prev h3:not(.open)::after {
+        content: "▸";
+      }
+      #panel.prev > div:not(.view) {
+        grid-template-columns: 1fr;
+        margin-top: 6px;
+      }
+      #panel.prev:not(.searching) h3:not(.open) + div {
+        display: none;
+      }
+      #panel.prev > div > button {
+        text-align: center;
+        overflow: hidden;
+      }
+      #panel button .pv {
+        pointer-events: none;
+        background: #fff;
+        color: #111;
+        border-radius: 6px;
+        margin-top: 6px;
+        padding: 6px 2px;
+        max-height: 190px;
+        overflow: hidden;
+        text-align: start;
+        font-weight: 400;
+      }
+      #panel .pv .mini {
+        zoom: 0.5;
+        font-size: 16px;
+        padding: 0 6px;
+      }
+      #panel .pv .page {
+        zoom: 0.26;
+        margin: auto;
+      }
+      .prevmode #tip {
+        display: none;
+      }
+      section[data-type="freeai"] > .h,
+      section[data-type="freeai"] > .en,
+      section[data-type="freeai"] [data-ai] {
+        display: none;
+      }
+      .slot {
+        border: 1px dashed #999;
+        text-align: center;
+        padding: 14px;
+        font:
+          12px Inter,
+          sans-serif;
+        direction: ltr;
+      }
+      .draw {
+        border: 1px solid #999;
+        border-radius: 8px;
+        min-height: 120px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        font:
+          12px Inter,
+          sans-serif;
+      }
+      .draw img {
+        width: 100%;
+        display: block;
+        border-radius: 8px;
+      }
+      #pad {
+        width: min(900px, 96vw);
+        max-width: 96vw;
+        padding: 12px;
+      }
+      #pad canvas {
+        width: 100%;
+        aspect-ratio: 12/7;
+        background: #fff;
+        border: 1px solid #999;
+        border-radius: 8px;
+        touch-action: none;
+        cursor: crosshair;
+        display: block;
+      }
+      #pad .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 6px 0;
+        align-items: center;
+      }
+      #pad button {
+        margin: 0;
+      }
+      #pad textarea,
+      #pad input[type="text"] {
+        height: auto;
+        flex: 1;
+        min-width: 140px;
+        padding: 6px;
+      }
+      #pad [aria-pressed="true"],
+      #pad .go {
+        background: #0f4c3f;
+        color: #fff;
       }
       @page {
         size: A4;
@@ -1335,12 +1526,20 @@
             ["المجموع", ""],
           ]),
       ];
+      T.text = ["Text block", "", "", () => e("اكتب النص هنا", "para", "div")];
+      T.freeai = ["General AI fill", "", "", () => '<div class="slot">AI content</div>'];
+      T.draw = [
+        "Drawing / diagram",
+        "انظر إلى الرسم",
+        "Look at the diagram",
+        () => '<div class="draw">Tap to draw</div>',
+      ];
       const groups = {
         Questions: "choose check fill order odd match change",
         Grammar: "rule verbs pairs builder irab",
-        "Reading and writing": "read write frame example translate vowel",
+        "Reading and writing": "freeai text read write frame example translate vowel",
         "Words and speaking": "bank vocab talk repeat",
-        "Page layout": "layout grid banner info divider spacer pics score",
+        "Page layout": "draw layout grid banner info divider spacer pics score",
       };
       const panel = document.createElement("aside");
       panel.id = "panel";
@@ -1602,7 +1801,7 @@
         ["marginInline", "Side margin", 0, 120, 0],
         ["padding", "Inner padding", 0, 40, 0],
       ];
-      ins.innerHTML = `<h3>Selected component</h3><p id="none">Tap a component on the page to style it.</p><div id="one" hidden><b id="name"></b>${sliders.map(([k, l, a, b]) => `<label>${l} <output></output><input type="range" data-css="${k}" min="${a}" max="${b}" step="${k === "lineHeight" ? 0.1 : 1}"></label>`).join("")}<label>Color <input type="color" id="own"></label><div class="chips"><button data-act="s-frame">Frame</button><button data-act="s-tint">Shade</button><button data-act="copy">Duplicate</button><button data-act="reset">Reset</button></div></div>`;
+      ins.innerHTML = `<h3>Selected component</h3><p id="none">Tap a component on the page to style it.</p><div id="one" hidden><b id="name"></b>${sliders.map(([k, l, a, b]) => `<label>${l} <output></output><input type="range" data-css="${k}" min="${a}" max="${b}" step="${k === "lineHeight" ? 0.1 : 1}"></label>`).join("")}<label>Color <input type="color" id="own"></label><div class="chips"><button data-act="s-frame">Frame</button><button data-act="s-tint">Shade</button><button data-act="ai">AI fill</button><button data-act="copy">Duplicate</button><button data-act="reset">Reset</button></div></div>`;
       document.body.append(ins);
       const pageBox = panel.querySelector("div");
       panel.querySelector("h3").remove();
@@ -1934,23 +2133,316 @@
         dlg.addEventListener("close", stop, { once: true });
       };
       $("done").before(clearBtn);
+      const NOAI = ["draw", "layout", "spacer", "divider", "info", "pics", "banner"];
+      function syncAI() {
+        sheet.querySelectorAll("section").forEach((q) => {
+          if (NOAI.includes(q.dataset.type)) return;
+          if (q.dataset.type === "freeai" && !q.classList.contains("ai")) q.classList.add("ai");
+          const t = q.querySelector(":scope>.tools");
+          if (t && !t.querySelector("[data-ai]"))
+            t.insertAdjacentHTML("beforeend", "<button data-ai></button>");
+          const b = t && t.querySelector("[data-ai]"),
+            label = q.classList.contains("ai") ? "✎ write it myself" : "✨ AI fill";
+          if (b && b.textContent !== label) b.textContent = label;
+          if (q.classList.contains("ai") && !q.querySelector(":scope>.aibox"))
+            (q.querySelector(":scope>.en") || t).insertAdjacentHTML(
+              "afterend",
+              '<div class="aibox pick" contenteditable dir="auto" data-ph="Tell the AI what to write, e.g. questions about the family in paragraph 2"></div>',
+            );
+        });
+      }
+      new MutationObserver(syncAI).observe(sheet, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+      syncAI();
+      sheet.addEventListener("click", (v) => {
+        if (!("ai" in v.target.dataset)) return;
+        const q = v.target.closest("section");
+        q.classList.toggle("ai");
+        syncAI();
+        save();
+        q.querySelector(":scope>.aibox")?.focus();
+      });
+      function aiSwap(q, c) {
+        const want =
+          q.querySelector(":scope>.aibox")?.innerText.trim() ||
+          "Match the main ideas of the source text.";
+        if (q.dataset.type === "freeai") {
+          c.replaceChildren(
+            `[AI FILL] No set format: choose whatever layout fits best.\nMy instruction: ${want}`,
+          );
+          return;
+        }
+        const rows = c.querySelector("[data-rows]"),
+          head = c.querySelector(":scope>.h");
+        const flat = (el) =>
+          [...el.childNodes]
+            .map((x) => x.textContent.trim())
+            .filter(Boolean)
+            .join(" ");
+        const table = c.querySelector("table"),
+          one = table
+            ? [...table.querySelectorAll("tr")].map(flat).slice(0, 2).join(" / ")
+            : rows
+              ? flat(rows.firstElementChild)
+              : flat(c.lastElementChild);
+        const n = rows ? rows.children.length : 1,
+          note = `[AI FILL] Write ${table ? n + " table rows with " + table.querySelector("tr").children.length + " columns" : n + " item(s)"} from the source text.\nFormat example (do not reuse its words): ${one}\nMy instruction: ${want}`;
+        c.replaceChildren(...(head ? [head] : []), note);
+      }
+      ins.insertAdjacentHTML(
+        "beforeend",
+        '<label><input type="checkbox" id="showhead"> Show title header</label>',
+      );
+      function setHead(on) {
+        $("showhead").checked = on;
+        sheet.dataset.nohead = on ? "" : "1";
+        look.nohead = !on;
+        try {
+          localStorage.setItem(LOOK, JSON.stringify(look));
+        } catch (x) {}
+      }
+      function headX() {
+        const h = sheet.querySelector(":scope>header");
+        if (h && !h.querySelector(".hx"))
+          h.insertAdjacentHTML(
+            "beforeend",
+            '<button class="hx pick" aria-label="Delete header">✕</button>',
+          );
+      }
+      new MutationObserver(headX).observe(sheet, { childList: true });
+      headX();
+      $("showhead").onchange = () => setHead($("showhead").checked);
+      sheet.addEventListener("click", (v) => {
+        if (v.target.closest(".hx")) setHead(false);
+      });
+      setHead(!look.nohead);
+      const addHead = document.createElement("button");
+      addHead.textContent = "Title header";
+      [...panel.querySelectorAll("h3")]
+        .find((h) => h.textContent === "Page layout")
+        .nextElementSibling.prepend(addHead);
+      addHead.onclick = () => {
+        if (!sheet.querySelector(":scope>header")) sheet.insertAdjacentHTML("afterbegin", header());
+        setHead(true);
+        save();
+        panel.classList.remove("open");
+        scrollTo(0, 0);
+      };
+      const view = document.createElement("div");
+      view.className = "view";
+      view.innerHTML =
+        '<button data-view="list">List</button><button data-view="prev">Previews</button>';
+      panel.prepend(view);
+      function thumbs(box) {
+        const c = $("color").value;
+        for (const b of box.querySelectorAll(":scope>[data-new],:scope>[data-preset]")) {
+          b.querySelector(".pv")?.remove();
+          const k = b.dataset.new,
+            x = PRE[b.dataset.preset],
+            d = document.createElement("div");
+          d.className = "pv " + (x ? x[1] : "");
+          d.dir = "rtl";
+          d.lang = "ar";
+          d.innerHTML = x
+            ? `<div class="page">${presetHTML(x)}</div>`
+            : `<div class="mini">${block(k)}</div>`;
+          d.querySelectorAll(".tools,.pick,.hx").forEach((e) => e.remove());
+          d.querySelectorAll("[contenteditable]").forEach((e) =>
+            e.removeAttribute("contenteditable"),
+          );
+          const col = x ? x[2] : c;
+          d.style.setProperty("--c", col);
+          d.style.setProperty("--t", `color-mix(in srgb,${col} 12%,#fff)`);
+          b.append(d);
+        }
+      }
+      const heads = [...panel.querySelectorAll(":scope>h3")];
+      function setView(m) {
+        const prev = m === "prev";
+        panel.classList.toggle("prev", prev);
+        document.body.classList.toggle("prevmode", prev);
+        view
+          .querySelectorAll("button")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === m));
+        panel.querySelectorAll(".pv").forEach((x) => x.remove());
+        heads.forEach((h, i) => {
+          h.tabIndex = prev ? 0 : -1;
+          h.classList.remove("open");
+        });
+        look.side = m;
+        try {
+          localStorage.setItem(LOOK, JSON.stringify(look));
+        } catch (x) {}
+      }
+      view.onclick = (v) => {
+        const m = v.target.dataset.view;
+        if (m) setView(m);
+      };
+      heads.forEach((h) => {
+        h.onclick = () => {
+          if (!panel.classList.contains("prev")) return;
+          if (h.classList.toggle("open")) thumbs(h.nextElementSibling);
+        };
+        h.onkeydown = (v) => {
+          if (v.key === "Enter") h.click();
+        };
+      });
+      find.addEventListener("input", () => {
+        const q = !!find.value.trim();
+        panel.classList.toggle("searching", q);
+        if (q && panel.classList.contains("prev"))
+          heads.forEach((h) => {
+            const g = h.nextElementSibling;
+            if (!g.hidden && !g.querySelector(".pv")) thumbs(g);
+          });
+      });
+      setView(look.side || "list");
+      const pad = document.createElement("dialog");
+      pad.id = "pad";
+      pad.innerHTML = `<div class="bar">${[
+        ["pen", "Pen"],
+        ["line", "Line"],
+        ["arrow", "Arrow"],
+        ["rect", "Box"],
+        ["oval", "Circle"],
+        ["text", "Text"],
+        ["erase", "Eraser"],
+      ]
+        .map(([k, l]) => `<button data-tool="${k}">${l}</button>`)
+        .join("")}
+<input type="color" value="#111111" aria-label="Ink color"><input type="range" min="2" max="20" value="4" aria-label="Thickness"><input type="text" dir="auto" placeholder="Type text, then tap the canvas"></div><canvas width="1200" height="700"></canvas>
+<div class="bar"><button data-do2="undo">Undo</button><button data-do2="wipe">Wipe</button><button data-do2="cancel">Cancel</button><button data-do2="insert" class="go">Insert drawing</button></div>`;
+      document.body.append(pad);
+      const cv = pad.querySelector("canvas"),
+        cx = cv.getContext("2d"),
+        [ink, thick, words] = pad.querySelectorAll("input");
+      let tool = "pen",
+        start = null,
+        snap = null,
+        hist = [],
+        target = null;
+      const setTool = (t) => {
+        tool = t;
+        pad
+          .querySelectorAll("[data-tool]")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.tool === t));
+      };
+      const wipe = () => {
+        cx.fillStyle = "#fff";
+        cx.fillRect(0, 0, 1200, 700);
+      };
+      const at = (v) => {
+        const r = cv.getBoundingClientRect();
+        return [((v.clientX - r.left) * 1200) / r.width, ((v.clientY - r.top) * 700) / r.height];
+      };
+      function openPad(box) {
+        target = box;
+        hist = [];
+        setTool("pen");
+        wipe();
+        const img = box.querySelector("img");
+        if (img) cx.drawImage(img, 0, 0, 1200, 700);
+        pad.showModal();
+      }
+      sheet.addEventListener("click", (v) => {
+        const d = v.target.closest(".draw");
+        if (d) openPad(d);
+      });
+      cv.onpointerdown = (v) => {
+        v.preventDefault();
+        cv.setPointerCapture(v.pointerId);
+        hist.push(cx.getImageData(0, 0, 1200, 700));
+        if (hist.length > 25) hist.shift();
+        const [x, y] = at(v);
+        cx.lineCap = cx.lineJoin = "round";
+        cx.lineWidth = tool === "erase" ? thick.value * 5 : +thick.value;
+        cx.strokeStyle = cx.fillStyle = tool === "erase" ? "#fff" : ink.value;
+        if (tool === "text") {
+          cx.font = `${20 + thick.value * 4}px Amiri,serif`;
+          cx.textAlign = "center";
+          cx.fillText(words.value, x, y);
+          return;
+        }
+        start = [x, y];
+        snap = hist[hist.length - 1];
+        cx.beginPath();
+        cx.moveTo(x, y);
+      };
+      cv.onpointermove = (v) => {
+        if (!start) return;
+        const [x, y] = at(v),
+          [a, b] = start;
+        if (tool === "pen" || tool === "erase") {
+          cx.lineTo(x, y);
+          cx.stroke();
+          return;
+        }
+        cx.putImageData(snap, 0, 0);
+        cx.beginPath();
+        if (tool === "rect") cx.rect(a, b, x - a, y - b);
+        else if (tool === "oval")
+          cx.ellipse((a + x) / 2, (b + y) / 2, Math.abs(x - a) / 2, Math.abs(y - b) / 2, 0, 0, 7);
+        else {
+          cx.moveTo(a, b);
+          cx.lineTo(x, y);
+          if (tool === "arrow") {
+            const g = Math.atan2(y - b, x - a),
+              l = 14 + thick.value * 2;
+            for (const o of [-0.5, 0.5]) {
+              cx.moveTo(x, y);
+              cx.lineTo(x - l * Math.cos(g + o), y - l * Math.sin(g + o));
+            }
+          }
+        }
+        cx.stroke();
+      };
+      cv.onpointerup = cv.onpointercancel = () => (start = null);
+      pad.addEventListener("click", (v) => {
+        const t = v.target.dataset.tool,
+          a = v.target.dataset.do2;
+        if (t) setTool(t);
+        if (a === "undo" && hist.length) cx.putImageData(hist.pop(), 0, 0);
+        if (a === "wipe") {
+          hist.push(cx.getImageData(0, 0, 1200, 700));
+          wipe();
+        }
+        if (a === "cancel") pad.close();
+        if (a === "insert") {
+          target.innerHTML = `<img alt="Diagram" src="${cv.toDataURL("image/png")}">`;
+          pad.close();
+          save();
+        }
+      });
       function prompt_() {
         const parts = [...sheet.querySelectorAll(":scope>section")].map((q, i) => {
           const c = q.cloneNode(true);
-          c.querySelectorAll(".tools,.pick").forEach((x) => x.remove());
+          c.querySelectorAll($("en").checked ? ".tools,.pick" : ".tools,.pick,.en").forEach((x) =>
+            x.remove(),
+          );
           c.querySelectorAll(".fill,.line").forEach((x) => (x.textContent = " ______ "));
           c.querySelectorAll(".box").forEach((x) => (x.textContent = " [ ] "));
+          const mine = [q, ...q.querySelectorAll("section")],
+            copies = [c, ...c.querySelectorAll("section")];
+          mine.forEach((m, j) => {
+            if (m.classList.contains("ai") && !NOAI.includes(m.dataset.type)) aiSwap(m, copies[j]);
+          });
           c.querySelectorAll("div,tr").forEach((x) => x.append("\n"));
           c.querySelectorAll("td,.bank span").forEach((x) => x.append(" | "));
+          if (q.dataset.type === "draw")
+            c.append("\n[Diagram I drew: leave an empty box this size for it]");
           const n = q.querySelector("[data-rows]");
           return `Section ${i + 1}: ${T[q.dataset.type][0]}, ${q.classList.contains("half") ? "half" : "full"} width, ${n ? n.children.length : 1} rows/lines\n${c.textContent.replace(/\n{2,}/g, "\n").trim()}`;
         });
         return `Create one condensed A4 Arabic worksheet page, right-to-left, like a modern Arabic textbook exercise page.
 Style: ${$("head").value === "band" ? "solid color header band" : "large unit number header with soft fade"}, accent color ${$("color").value}, Amiri font, small margins, tight spacing, lettered circle badge on each exercise, Arabic-Indic numbering, two-column items, thin answer lines, small checkboxes, rounded frames. No wasted space.
 ${$("en").checked ? "Put a small English line under each instruction." : "Arabic only."}
-Keep the structure below, write NEW content at the same level, and fully vowel the Arabic.
+Keep the structure and order below. For parts marked [AI FILL], write the content from the source text I already uploaded, following my instruction and the format shown. Copy all other wording exactly as written. Fully vowel the Arabic.
 
-Title: ${sheet.querySelector("header").innerText.replace(/\n+/g, " - ")}
+${$("showhead").checked ? "Title: " + [...sheet.querySelectorAll(":scope>header>div")].map((d) => d.textContent).join(" - ") : "No title header on this page."}
 
 ${parts.join("\n\n")}`;
       }
@@ -1999,10 +2491,10 @@ ${parts.join("\n\n")}`;
             });
             d.head.insertAdjacentHTML(
               "beforeend",
-              "<style>#sheet::before,#sheet::after{display:none!important}.sel{outline:0!important}#sheet{box-shadow:none!important}.h:before{display:none}.badge{background:var(--c);color:#fff;border-radius:50%;width:21px;height:21px;flex:none;text-align:center;font-size:13px;line-height:18px}</style>",
+              "<style>#sheet section>*{opacity:1!important}#sheet::before,#sheet::after{display:none!important}.sel{outline:0!important}#sheet{box-shadow:none!important}.h:before{display:none}.badge{background:var(--c);color:#fff;border-radius:50%;width:21px;height:21px;flex:none;text-align:center;font-size:13px;line-height:18px}</style>",
             );
             s.querySelectorAll(
-              "section:not([data-type=banner]):not([data-type=divider]):not([data-type=info])>.h",
+              "section:not([data-type=freeai]):not([data-type=text]):not([data-type=banner]):not([data-type=divider]):not([data-type=info])>.h",
             ).forEach((h, i) => {
               const b = d.createElement("span");
               b.className = "badge";
