@@ -994,9 +994,21 @@
         max-width: 96vw;
         padding: 12px;
       }
+      #ring {
+        position: fixed;
+        border: 1.5px solid #000;
+        box-shadow: 0 0 0 1.5px #fff;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9;
+      }
+      #ring[hidden] {
+        display: none;
+      }
       #pad canvas {
-        width: 100%;
-        aspect-ratio: 12/7;
+        max-width: 100%;
+        max-height: 60vh;
+        margin: auto;
         background: #fff;
         border: 1px solid #999;
         border-radius: 8px;
@@ -1025,6 +1037,76 @@
       #pad .go {
         background: #0f4c3f;
         color: #fff;
+      }
+      .view {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      #panel .view button {
+        padding: 8px 2px;
+        font-size: 11.5px;
+      }
+      #panel > .tree {
+        display: none;
+      }
+      #panel.flow > .tree {
+        display: block;
+      }
+      #panel.flow > h3,
+      #panel.flow > div:not(.view):not(.tree),
+      #panel.flow > #find {
+        display: none;
+      }
+      .tree p {
+        font-weight: 600;
+        margin: 14px 0 4px;
+      }
+      .tree,
+      .tree details,
+      .tree .kids {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .tree summary {
+        list-style: none;
+        cursor: pointer;
+        border: 1.5px solid #8884;
+        border-radius: 12px;
+        padding: 9px 10px;
+        margin-top: 8px;
+      }
+      .tree details[open] > summary {
+        background: #0f4c3f;
+        color: #fff;
+        border-color: #0f4c3f;
+      }
+      .tree .kids {
+        margin-left: 10px;
+        border-left: 2px solid #c8a24c;
+        padding-left: 12px;
+      }
+      .tree .kids > details,
+      .tree .kids > button {
+        position: relative;
+      }
+      .tree .kids > details::before,
+      .tree .kids > button::before {
+        content: "";
+        position: absolute;
+        left: -12px;
+        top: 19px;
+        width: 12px;
+        border-top: 2px solid #c8a24c;
+      }
+      .tree .leaves > button {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        margin-top: 8px;
+        padding: 9px 6px;
+        border: 1px solid #8884;
+        background: var(--bar);
+        text-align: center;
       }
       @page {
         size: A4;
@@ -2133,7 +2215,7 @@
         dlg.addEventListener("close", stop, { once: true });
       };
       $("done").before(clearBtn);
-      const NOAI = ["draw", "layout", "spacer", "divider", "info", "pics", "banner"];
+      const NOAI = ["layout", "spacer", "divider", "info", "pics", "banner"];
       function syncAI() {
         sheet.querySelectorAll("section").forEach((q) => {
           if (NOAI.includes(q.dataset.type)) return;
@@ -2170,6 +2252,14 @@
         const want =
           q.querySelector(":scope>.aibox")?.innerText.trim() ||
           "Match the main ideas of the source text.";
+        if (q.dataset.type === "draw") {
+          const h = c.querySelector(":scope>.h");
+          c.replaceChildren(
+            ...(h ? [h] : []),
+            `\n[AI FILL - DIAGRAM] Draw a simple, clean line diagram (SVG or image) that prints well in black and white, and place it here.\nMy instruction: ${want}`,
+          );
+          return;
+        }
         if (q.dataset.type === "freeai") {
           c.replaceChildren(
             `[AI FILL] No set format: choose whatever layout fits best.\nMy instruction: ${want}`,
@@ -2235,7 +2325,7 @@
       const view = document.createElement("div");
       view.className = "view";
       view.innerHTML =
-        '<button data-view="list">List</button><button data-view="prev">Previews</button>';
+        '<button data-view="list">List</button><button data-view="prev">Previews</button><button data-view="flow">Flow</button>';
       panel.prepend(view);
       function thumbs(box) {
         const c = $("color").value;
@@ -2264,7 +2354,9 @@
       function setView(m) {
         const prev = m === "prev";
         panel.classList.toggle("prev", prev);
-        document.body.classList.toggle("prevmode", prev);
+        panel.classList.toggle("flow", m === "flow");
+        document.body.classList.toggle("prevmode", m !== "list");
+        tree.querySelectorAll("details").forEach((d) => (d.open = false));
         view
           .querySelectorAll("button")
           .forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === m));
@@ -2300,6 +2392,83 @@
             if (!g.hidden && !g.querySelector(".pv")) thumbs(g);
           });
       });
+      const FLOW = [
+        [
+          "❓",
+          "Ask questions",
+          [
+            ["Pick an answer", "choose check odd"],
+            ["Fill or rewrite", "fill order change"],
+            ["Connect words", "match bank"],
+          ],
+        ],
+        [
+          "📐",
+          "Teach grammar",
+          [
+            ["Explain a rule", "rule example"],
+            ["Practice forms", "verbs pairs irab builder vowel"],
+          ],
+        ],
+        [
+          "📖",
+          "Read and write",
+          [
+            ["Reading", "read text repeat"],
+            ["Writing", "write frame translate"],
+          ],
+        ],
+        [
+          "💬",
+          "Words and speaking",
+          [
+            ["Vocabulary", "vocab bank"],
+            ["Speaking", "talk repeat"],
+          ],
+        ],
+        ["🖼️", "Add visuals", [["Pictures and diagrams", "pics draw"]]],
+        [
+          "🧱",
+          "Build the page",
+          [
+            ["Arrange things", "layout grid spacer divider"],
+            ["Titles and info", "head banner info score"],
+          ],
+        ],
+        ["✨", "Let AI decide", [["Open block", "freeai"]]],
+        ["📄", "Start from a full page", [["Ready layouts", PRE.map((x, i) => "p" + i).join(" ")]]],
+      ];
+      const leaf = (k) =>
+        k === "head"
+          ? "<button data-head>Title header</button>"
+          : k[0] === "p" && !T[k]
+            ? `<button data-preset="${k.slice(1)}">${PRE[k.slice(1)][0]}</button>`
+            : `<button data-new="${k}">${T[k][0]}</button>`;
+      const tree = document.createElement("div");
+      tree.className = "tree";
+      tree.innerHTML =
+        "<p>What do you want to do?</p>" +
+        FLOW.map(
+          ([icon, name, kids]) =>
+            `<details><summary>${icon} ${name}</summary><div class="kids">${kids.map(([sub, keys]) => `<details><summary>${sub}</summary><div class="kids leaves">${keys.split(" ").map(leaf).join("")}</div></details>`).join("")}</div></details>`,
+        ).join("");
+      panel.append(tree);
+      tree.addEventListener(
+        "toggle",
+        (v) => {
+          const d = v.target;
+          if (!d.open) return;
+          for (const x of d.parentNode.children)
+            if (x !== d && x.tagName === "DETAILS") x.open = false;
+          const l = d.querySelector(":scope>.leaves");
+          if (l) thumbs(l);
+          d.scrollIntoView({ block: "nearest" });
+        },
+        true,
+      );
+      tree.addEventListener("click", (v) => {
+        if ("head" in v.target.dataset) addHead.click();
+      });
       setView(look.side || "list");
       const pad = document.createElement("dialog");
       pad.id = "pad";
@@ -2311,6 +2480,7 @@
         ["oval", "Circle"],
         ["text", "Text"],
         ["erase", "Eraser"],
+        ["crop", "Crop"],
       ]
         .map(([k, l]) => `<button data-tool="${k}">${l}</button>`)
         .join("")}
@@ -2333,19 +2503,25 @@
       };
       const wipe = () => {
         cx.fillStyle = "#fff";
-        cx.fillRect(0, 0, 1200, 700);
+        cx.fillRect(0, 0, cv.width, cv.height);
       };
       const at = (v) => {
         const r = cv.getBoundingClientRect();
-        return [((v.clientX - r.left) * 1200) / r.width, ((v.clientY - r.top) * 700) / r.height];
+        return [
+          ((v.clientX - r.left) * cv.width) / r.width,
+          ((v.clientY - r.top) * cv.height) / r.height,
+        ];
       };
       function openPad(box) {
         target = box;
         hist = [];
         setTool("pen");
-        wipe();
         const img = box.querySelector("img");
-        if (img) cx.drawImage(img, 0, 0, 1200, 700);
+        cv.width = img?.naturalWidth || 1200;
+        cv.height = img?.naturalHeight || 700;
+        wipe();
+        if (img) cx.drawImage(img, 0, 0);
+        ring.hidden = true;
         pad.showModal();
       }
       sheet.addEventListener("click", (v) => {
@@ -2355,7 +2531,7 @@
       cv.onpointerdown = (v) => {
         v.preventDefault();
         cv.setPointerCapture(v.pointerId);
-        hist.push(cx.getImageData(0, 0, 1200, 700));
+        hist.push(cx.getImageData(0, 0, cv.width, cv.height));
         if (hist.length > 25) hist.shift();
         const [x, y] = at(v);
         cx.lineCap = cx.lineJoin = "round";
@@ -2383,6 +2559,15 @@
         }
         cx.putImageData(snap, 0, 0);
         cx.beginPath();
+        if (tool === "crop") {
+          cx.save();
+          cx.setLineDash([12, 8]);
+          cx.lineWidth = 3;
+          cx.strokeStyle = "#e8890c";
+          cx.strokeRect(a, b, x - a, y - b);
+          cx.restore();
+          return;
+        }
         if (tool === "rect") cx.rect(a, b, x - a, y - b);
         else if (tool === "oval")
           cx.ellipse((a + x) / 2, (b + y) / 2, Math.abs(x - a) / 2, Math.abs(y - b) / 2, 0, 0, 7);
@@ -2400,19 +2585,65 @@
         }
         cx.stroke();
       };
-      cv.onpointerup = cv.onpointercancel = () => (start = null);
+      const restore = (d) => {
+        cv.width = d.width;
+        cv.height = d.height;
+        cx.putImageData(d, 0, 0);
+      };
+      cv.onpointerup = (v) => {
+        if (start && tool === "crop") {
+          const [x, y] = at(v),
+            [a, b] = start,
+            l = Math.max(0, Math.round(Math.min(a, x))),
+            t = Math.max(0, Math.round(Math.min(b, y))),
+            w = Math.min(cv.width - l, Math.round(Math.abs(x - a))),
+            h = Math.min(cv.height - t, Math.round(Math.abs(y - b)));
+          cx.putImageData(snap, 0, 0);
+          if (w > 20 && h > 20) {
+            const part = cx.getImageData(l, t, w, h);
+            restore(part);
+          } else hist.pop();
+          setTool("pen");
+        }
+        start = null;
+      };
+      cv.onpointercancel = () => {
+        if (start && tool === "crop") cx.putImageData(snap, 0, 0);
+        start = null;
+      };
+      const ring = document.createElement("div");
+      ring.id = "ring";
+      ring.hidden = true;
+      pad.append(ring);
+      const showRing = (v) => {
+        if (tool !== "erase") {
+          ring.hidden = true;
+          return;
+        }
+        const d = (thick.value * 5 * cv.getBoundingClientRect().width) / cv.width;
+        ring.hidden = false;
+        Object.assign(ring.style, {
+          width: d + "px",
+          height: d + "px",
+          left: v.clientX - d / 2 + "px",
+          top: v.clientY - d / 2 + "px",
+        });
+      };
+      cv.addEventListener("pointermove", showRing);
+      cv.addEventListener("pointerdown", showRing);
+      cv.addEventListener("pointerleave", () => (ring.hidden = true));
       pad.addEventListener("click", (v) => {
         const t = v.target.dataset.tool,
           a = v.target.dataset.do2;
         if (t) setTool(t);
-        if (a === "undo" && hist.length) cx.putImageData(hist.pop(), 0, 0);
+        if (a === "undo" && hist.length) restore(hist.pop());
         if (a === "wipe") {
-          hist.push(cx.getImageData(0, 0, 1200, 700));
+          hist.push(cx.getImageData(0, 0, cv.width, cv.height));
           wipe();
         }
         if (a === "cancel") pad.close();
         if (a === "insert") {
-          target.innerHTML = `<img alt="Diagram" src="${cv.toDataURL("image/png")}">`;
+          target.innerHTML = `<img alt="Diagram" style="width:${Math.min(100, cv.width / 12)}%;margin:auto" src="${cv.toDataURL("image/png")}">`;
           pad.close();
           save();
         }
@@ -2432,7 +2663,7 @@
           });
           c.querySelectorAll("div,tr").forEach((x) => x.append("\n"));
           c.querySelectorAll("td,.bank span").forEach((x) => x.append(" | "));
-          if (q.dataset.type === "draw")
+          if (q.dataset.type === "draw" && !q.classList.contains("ai"))
             c.append("\n[Diagram I drew: leave an empty box this size for it]");
           const n = q.querySelector("[data-rows]");
           return `Section ${i + 1}: ${T[q.dataset.type][0]}, ${q.classList.contains("half") ? "half" : "full"} width, ${n ? n.children.length : 1} rows/lines\n${c.textContent.replace(/\n{2,}/g, "\n").trim()}`;
